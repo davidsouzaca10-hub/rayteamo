@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uma carta pra você</title>
+<meta name="claude:search" content="Uma carta de amor interativa em português, lida devagar, um parágrafo por vez. Tem confissões que se abrem ao toque e um coração que você segura para revelar a mensagem final. Visual escuro e íntimo, à luz de vela.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#15101c; --night2:#1d1626; --candle:#f0c98f; --rose:#d98e9b;
+  --paper:#efe6dc; --muted:#a898a8;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,var(--night2),var(--night) 70%) fixed;color:var(--paper);font-family:var(--serif);font-size:1.35rem;line-height:1.7}
+main{max-width:34rem;margin:0 auto;padding:0 1.5rem}
+section{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:4rem 0}
+section[hidden]{display:none}
+h1,h2{font-weight:400;font-style:italic;line-height:1.2;margin:0 0 1.5rem}
+h1{font-size:clamp(2.6rem,10vw,3.8rem);color:var(--candle)}
+h2{font-size:clamp(1.8rem,7vw,2.4rem);color:var(--candle)}
+p{margin:0 0 1.2rem}
+.soft{color:var(--muted);font-size:1.1rem}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{align-self:flex-start;background:none;border:1px solid var(--candle);color:var(--candle);padding:.6rem 1.6rem;border-radius:2rem;font-style:italic;transition:background .3s,color .3s}
+.btn:hover,.btn:focus-visible{background:var(--candle);color:var(--night)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.flame{width:14px;height:22px;margin-bottom:2rem;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3d6,var(--candle) 60%,transparent);box-shadow:0 0 30px 8px rgba(240,201,143,.35);animation:flick 3s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1deg);opacity:.95}50%{transform:scale(1.08,.96) rotate(2deg);opacity:1}}
+#letter p{opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s ease}
+#letter p.on{opacity:1;transform:none}
+#letter .btn{margin-top:1rem}
+.conf{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(239,230,220,.15);padding:1.1rem 0;font-style:italic;color:var(--muted)}
+.conf span{display:block;color:var(--paper);font-style:normal;max-height:0;opacity:0;overflow:hidden;transition:max-height .9s ease,opacity 1.2s ease,margin .6s}
+.conf.open{color:var(--rose)}
+.conf.open span{max-height:14rem;opacity:1;margin-top:.7rem}
+#holdwrap{align-items:center;text-align:center}
+#heart{background:none;border:0;padding:1rem;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#heart svg{width:9rem;height:9rem;display:block;filter:drop-shadow(0 0 18px rgba(217,142,155,.35))}
+#heart.beat svg{animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(1.03)}}
+#end{text-align:center;align-items:center}
+#end p{max-width:28rem}
+.sign{font-size:1.7rem;font-style:italic;color:var(--candle);margin-top:2rem}
+.float{position:fixed;bottom:-2rem;color:var(--rose);pointer-events:none;opacity:0;animation:up linear forwards;z-index:5}
+@keyframes up{0%{opacity:0;transform:translateY(0)}15%{opacity:.8}100%{opacity:0;transform:translateY(-110vh) translateX(var(--dx))}}
+.pol{position:relative;margin:0 0 3rem;background:var(--paper);padding:.8rem .8rem 0;border-radius:3px;box-shadow:0 14px 34px rgba(0,0,0,.55);transform:rotate(-1.5deg);cursor:pointer}
+.pol:nth-child(even){transform:rotate(1.5deg)}
+.pol img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:blur(20px) brightness(.25) sepia(.7);transition:filter 4s ease}
+.pol.dev img{filter:none}
+.ph{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:#2a2230;color:var(--muted);font-size:2.6rem;text-align:center;padding:1rem}
+.ph small{font-size:.95rem;font-style:italic;word-break:break-all}
+.pol::after{content:'toque para revelar';position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--candle);font-style:italic;transition:opacity .6s;pointer-events:none}
+.pol.dev::after{opacity:0}
+.pol figcaption{color:#2a2230;font-style:italic;text-align:center;padding:.9rem .4rem 1rem;min-height:3.4rem;opacity:0;transition:opacity 2s 1.8s}
+.pol.dev figcaption{opacity:1}
+/* fotos menores, 3 por linha */
+#fotolist{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.pol{margin:0;padding:.35rem .35rem 0;transform:rotate(-1deg)}
+.pol:nth-child(even){transform:rotate(1deg)}
+.pol::after{font-size:.75rem;top:32%;line-height:1.2;padding:0 .3rem}
+.pol figcaption{font-size:.78rem;line-height:1.25;padding:.4rem .15rem .5rem;min-height:2.6rem}
+.ph{font-size:1.5rem;padding:.4rem;gap:.2rem}
+.ph small{font-size:.62rem}
+/* fundo romântico */
+body{background:radial-gradient(ellipse at 15% 0%,rgba(217,142,155,.25),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(240,201,143,.14),transparent 55%),radial-gradient(ellipse at 50% 50%,rgba(150,70,110,.12),transparent 70%),linear-gradient(180deg,#1f1428,#150f1c) fixed}
+main{position:relative;z-index:1}
+.float{z-index:0}
+a.btn{text-decoration:none;display:inline-block;margin:0 0 1.2rem}
+#musica .dedic{font-size:clamp(1.9rem,7.5vw,2.5rem);font-style:italic;color:var(--candle);line-height:1.25;margin:0 0 .6rem}
+#musica .song{color:var(--rose);font-style:italic;margin-bottom:1.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flame,#heart.beat svg{animation:none}#letter p,.conf span{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="intro">
+  <div class="flame" aria-hidden="true"></div>
+  <h1>pra você, <span data-nome></span>.</h1>
+  <p class="soft">isso não é só um site. e uma declaração de amor, eu te amo muito</p>
+  <button class="btn" id="start">Estou pronta pra ler</button>
+</section>
+
+<section id="letter" hidden>
+  <div id="paras"></div>
+  <button class="btn" id="next">continuar</button>
+</section>
+
+<section id="fotos" hidden>
+  <h2>nossos momentos</h2>
+  <p class="soft">cada foto precisa ser revelada. toque nelas, uma por uma</p>
+  <div id="fotolist"></div>
+</section>
+
+<section id="musica" hidden>
+  <p class="dedic">essa eu dedico pra você, porque o meu amor por você é intensoo</p>
+  <p class="song"></p>
+  <p>tem coisa que eu não consigo explicar com palavras bonitas. quando isso acontece, eu penso nessa música que é do Raul Seixas, nenem. ela é simples, sincera e, igual eu tentando te dizer o tamanho do que eu sinto.</p>
+ 
+  <div><a class="btn" href="https://www.youtube.com/results?search_query=Raul+Seixas+Mas+I+Love+You" target="_blank" rel="noopener">▶ ouvir a nossa música</a></div>
+  <button class="btn" id="seguir">continuar a carta</button>
+</section>
+
+<section id="confs" hidden>
+  <h2>coisas que eu nunca disse em voz alta</h2>
+  <p class="soft">toque em cada uma</p>
+  <div id="conflist"></div>
+</section>
+
+<section id="holdwrap" hidden>
+  <h2>mais uma coisa</h2>
+  <p>cuida do coração, raio de sol</p>
+  <button id="heart" aria-label="Segure para encher o coração">
+    <svg viewBox="0 0 100 90" aria-hidden="true">
+      <defs>
+        <clipPath id="clip"><rect id="fill" x="0" y="90" width="100" height="90"/></clipPath>
+        <path id="hp" d="M50 84 C12 56 4 38 4 26 C4 13 14 5 26 5 C36 5 45 10 50 19 C55 10 64 5 74 5 C86 5 96 13 96 26 C96 38 88 56 50 84Z"/>
+      </defs>
+      <use href="#hp" fill="rgba(217,142,155,.08)" stroke="#d98e9b" stroke-width="1.5"/>
+      <use href="#hp" fill="#d98e9b" clip-path="url(#clip)"/>
+    </svg>
+  </button>
+  <p class="soft" id="hint">segure</p>
+</section>
+
+<section id="end" hidden>
+  <h2 id="endtitle"></h2>
+  <div id="endtext"></div>
+  <p class="sign" id="sign"></p>
+</section>
+
+</main>
+<script>
+/* ===== PERSONALIZE AQUI ===== */
+const NOME = "minha ray";
+const DE = "Seu Davi";
+const CARTA = [
+  "primeiro, me desculpa por essa semana, amor. eu sei que as coisas não foram muito boas, mas quero que vc saiba que eu te amo mt, de verdade. vc é muito importante pra mim e eu não quero que vc se sinta assim por minha causa",
+  "obrigado por me amar, de verdade. sou mt grato por ter vc na minha vida e por tudo que vc faz por mim. sei que nem sempre sou fácil, mas valorizo muito seu amor e tudo que a gente tem. te amo mt",
+  "antes de vc, eu achava que tava bem, mas com vc tudo ficou melhor. sua presença trouxe uma paz e um carinho que eu nem sabia que precisava",
+  "vc não sabe, mas tem dias em que só lembrar de vc já me faz bem. sua presença me traz paz e me faz sentir que posso descansar e ser eu mesmo",
+  "obrigado por estar comigo até nos dias difíceis, por ter paciência comigo e por não desistir da gente quando as coisas não foram fáceis. eu valorizo mt tudo isso e nunca quero deixar de cuidar do nosso amor",
+  "eu sei que não sou perfeito e que ainda tenho muito a aprender, mas existe uma coisa da qual nunca duvido, do amor que sinto por vc. te amo de um jeito que vai além das palavras, que aparece nas minhas escolhas, no cuidado e na vontade de construir algo bonito ao seu lado. não quero que meu amor seja apenas algo que eu diga, quero que vc sinta isso em cada dia que vivermos juntos. amar vc é uma das partes mais sinceras de mim, e sou grato por poder dividir a vida com alguém tão especial"
+];
+/* Fotos: use caminhos relativos (ex.: "img/1.jpeg") quando hospedar o arquivo com a pasta img,
+   ou imagens embutidas em base64 ("data:image/jpeg;base64,..."). Deixe [] para pular. */
+const FOTOS = [
+  {src:"img7.jpeg", legenda:"o dia em que eu soube que era você"},
+  {src:"img4.jpeg", legenda:"eu queria ter congelado esse momento"},
+  {src:"img3.jpeg", legenda:"aqui eu já era seu, só não tinha contado"},
+  {src:"img2.jpeg", legenda:"minha parte favorita de qualquer dia"},
+  {src:"img5.jpeg", legenda:"você me faz bem"},
+  {src:"img11.jpeg", legenda:"pra sempre começa aqui"}
+];
+const CONFISSOES = [
+  "as vezes eu fico te olhando quando você não está vendo, só pra guardar o jeito que você é naquele momento",
+  "eu tenho medo de te perder. não de um jeito dramático, mas de um jeito quieto, que aparece de madrugada e me faz querer te abraçar mais forte",
+  "e como você sabe, eu sempre choro por você, porque eu a amo",
+  "quando você ri, eu esqueço o que eu estava pensando. é o meu som favorito do mundo",
+  "eu quero envelhecer do seu lado. Quero ser o velhinho que ainda segura a sua mão na rua",
+  "tudp o que eu construo daqui pra frente, eu construo imaginando você dentro"
+];
+const FINAL_TITULO = "feliz aniversário de namoro, meu amor";
+const FINAL = [
+  "se um dia você duvidar do quanto é amada, volta aqui. relê esta carta. tudo o que está escrito é verdade, e continua sendo eu a amooooo",
+  "e não é so um eu te amo. é o que fica depois de todos os dias bons, dos dias ruins e dos dias comuns, que com você viraram os meus favoritos",
+  "obrigado por ser a minha casa, por me amar e por fazer parte da minha vida. sou muito grato por tudo que vivemos e por cada momento que ainda vamos viver juntos, eu te amo raio de sol"
+];
+/* ============================ */
+
+const $=s=>document.querySelector(s);
+document.querySelectorAll('[data-nome]').forEach(e=>e.textContent=NOME);
+const show=(id)=>{const s=$(id);s.hidden=false;setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'start'}),50)};
+
+/* carta, um parágrafo por vez */
+let i=0;
+CARTA.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('#paras').appendChild(p)});
+const ps=[...document.querySelectorAll('#paras p')];
+$('#start').onclick=()=>{show('#letter');setTimeout(reveal,700)};
+function reveal(){
+  ps[i].classList.add('on');
+  if(i>0) ps[i].scrollIntoView({behavior:'smooth',block:'center'});
+  i++;
+  if(i>=ps.length){$('#next').textContent='ainda tem mais';$('#next').onclick=showFotos;$('#next').dataset.done=1}
+}
+$('#next').onclick=()=>{if(!$('#next').dataset.done)reveal()};
+
+$('#seguir').onclick=()=>show('#confs');
+/* fotos reveladas ao toque */
+let totalFotos=FOTOS.length,reveladas=0,fotosAbertas=false;
+function showFotos(){fotosAbertas=true;if(totalFotos>0)show('#fotos');checkFotos()}
+function checkFotos(){if(fotosAbertas&&reveladas>=totalFotos)setTimeout(()=>show('#musica'),totalFotos?3200:0)}
+FOTOS.forEach(f=>{
+  const fig=document.createElement('figure');fig.className='pol';
+  const img=new Image();img.alt=f.legenda;
+  img.onerror=()=>{const ph=document.createElement('div');ph.className='ph';ph.innerHTML='📷<small></small>';ph.querySelector('small').textContent='Coloque a foto em '+f.src;img.replaceWith(ph)};
+  img.src=f.src;
+  const cap=document.createElement('figcaption');cap.textContent=f.legenda;
+  fig.append(img,cap);
+  fig.onclick=()=>{if(fig.classList.contains('dev'))return;fig.classList.add('dev');reveladas++;checkFotos()};
+  $('#fotolist').appendChild(fig);
+});
+
+/* confissões */
+let opened=0;
+CONFISSOES.forEach(t=>{
+  const b=document.createElement('button');b.className='conf';
+  b.innerHTML='toque para abrir<span></span>';b.querySelector('span').textContent=t;
+  b.onclick=()=>{
+    if(b.classList.contains('open'))return;
+    b.classList.add('open');b.firstChild.textContent='…';
+    if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+    if(++opened===CONFISSOES.length)setTimeout(()=>show('#holdwrap'),2200);
+  };
+  $('#conflist').appendChild(b);
+});
+
+/* segurar o coração */
+let prog=0,timer=null,done=false;
+const fill=$('#fill'),heart=$('#heart'),hint=$('#hint');
+function paint(){fill.setAttribute('y',90-prog*0.9)}
+function hold(e){
+  if(done)return;e.preventDefault();clearInterval(timer);heart.classList.add('beat');hint.textContent='continue segurando…';
+  timer=setInterval(()=>{prog+=1.2;if(prog>=100){prog=100;finish()}paint()},50);
+}
+function release(){
+  if(done)return;clearInterval(timer);heart.classList.remove('beat');hint.textContent='segure';
+  timer=setInterval(()=>{prog-=2.5;if(prog<=0){prog=0;clearInterval(timer)}paint()},50);
+}
+function finish(){
+  done=true;clearInterval(timer);hint.textContent='';
+  if(navigator.vibrate)try{navigator.vibrate([80,60,160])}catch(e){}
+  $('#endtitle').textContent=FINAL_TITULO;
+  FINAL.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('#endtext').appendChild(p)});
+  $('#sign').textContent='— '+DE;
+  setTimeout(()=>show('#end'),900);
+  for(let k=0;k<18;k++)setTimeout(floatHeart,k*450);
+}
+['pointerdown'].forEach(ev=>heart.addEventListener(ev,hold));
+['pointerup','pointerleave','pointercancel'].forEach(ev=>heart.addEventListener(ev,release));
+heart.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)hold(e)});
+heart.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release()});
+heart.addEventListener('contextmenu',e=>e.preventDefault());
+
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(floatHeart,3200);
+function floatHeart(){
+  const h=document.createElement('div');h.className='float';h.textContent='♥';
+  h.style.left=Math.random()*95+'%';h.style.fontSize=(0.9+Math.random()*1.4)+'rem';
+  h.style.setProperty('--dx',(Math.random()*60-30)+'px');
+  h.style.animationDuration=(7+Math.random()*5)+'s';
+  document.body.appendChild(h);setTimeout(()=>h.remove(),12500);
+}
+</script>
+</body>
+</html>
